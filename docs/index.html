@@ -212,45 +212,136 @@ body.solo-real .plan{display:none!important}
    Cuando montes algo, cambia  estado: "plan"  por  estado: "ok"
    en el nodo, enlace, zona o nota correspondiente. Nada más.
    Lienzo de 1200 × 680. Cada nodo mide 236 × 72 salvo que diga w / h.
+   Política de publicación: aquí no va la IP pública, el dominio,
+   los puertos abiertos a Internet, el modelo del router ni las MAC.
    ================================================================== */
 const LAB = {
-  actualizado: "6 de noviembre de 2026",
+  actualizado: "2 de diciembre de 2026",
   escenas: [
 
     /* ---------------------------------------------------------- CASA */
     {
       id: "casa", padre: null, nombre: "Red de casa", estado: "ok",
       titulo: "La red de casa",
-      sub: "Todo cuelga del router del operador y de un switch TP-Link. Pulsa un equipo para ver qué se ejecuta dentro.",
+      sub: "Hoy es una sola red detrás del router del operador. Poco a poco se convierte en una pequeña empresa: un equipo 24/7 para entrar desde fuera, zonas separadas y, en la v2.0, un firewall propio. Pulsa un equipo para ver qué hay dentro.",
       zonas: [
         { x: 40, y: 22, w: 1120, h: 124, etiqueta: "Fuera de casa", estilo: "fuera" },
-        { x: 40, y: 172, w: 1120, h: 486, etiqueta: "Casa · 192.168.1.0/24", estilo: "casa" }
+        { x: 40, y: 172, w: 1120, h: 486, etiqueta: "Casa · 192.168.1.0/24", estilo: "casa" },
+        { x: 806, y: 318, w: 334, h: 130, etiqueta: "Zona familiar · DHCP", estilo: "casa", estado: "plan" },
+        { x: 60, y: 500, w: 1080, h: 150, etiqueta: "Zona de administración · .20–.69", estilo: "host", estado: "plan", abajo: true }
       ],
       nodos: [
         { id: "internet", tipo: "nube", x: 600, y: 80, nombre: "Internet" },
         { id: "macbook", x: 300, y: 80, icono: "laptop", nombre: "MacBook Air", tag: "cliente remoto", sub: "Entra a casa desde fuera", estado: "ok", entra: "acceso-remoto",
-          fic: ["Portátil de uso diario", "Desde fuera de casa entrará a la red por VPN"] },
-        { id: "router", x: 600, y: 236, icono: "router", nombre: "Router del operador", tag: "puerta de enlace", sub: "Salida a Internet y wifi", estado: "ok",
-          fic: ["Salida a Internet de toda la casa", "Puerta de enlace de 192.168.1.0/24"] },
-        { id: "firewall", x: 940, y: 236, icono: "tower", nombre: "Torre antigua", tag: "fw-pruebas", sub: "Firewall para practicar", estado: "plan", entra: "firewall",
-          fic: ["Pentium 4 Prescott, 512 MB DDR400, HDD 80 GB", "Montará un segmento de pruebas aparte", "No va en medio de la red de casa"] },
-        { id: "switch", x: 600, y: 400, icono: "switch", nombre: "Switch TP-Link", tag: "switch de casa", sub: "Reparte el cable", estado: "ok",
-          fic: ["Conecta por cable el Lenovo y pve-lab"] },
-        { id: "lenovo", x: 270, y: 560, icono: "laptop", nombre: "Lenovo", tag: "equipo de trabajo", sub: "8 GB DDR4 · 256 GB", estado: "ok",
-          fic: ["Portátil con el que hago las tareas de ASIR", "8 GB de RAM DDR4 y 256 GB de disco"] },
-        { id: "pve-lab", x: 600, y: 560, icono: "server", nombre: "EliteDesk SFF", tag: "pve-lab · 192.168.1.27", sub: "Proxmox VE 9.2", estado: "ok", entra: "pve-lab",
-          fic: ["HP EliteDesk SFF de segunda mano", "Proxmox VE 9.2 sobre un SSD de 1 TB", "Se enciende con Wake on LAN"] },
-        { id: "srv-familia", x: 930, y: 560, icono: "tower", nombre: "Servidor familiar", tag: "srv-familia", sub: "Torre con RAID 1", estado: "plan", entra: "servidor-familiar",
-          fic: ["Torre grande con bahías de 3,5\" de sobra", "Fotos, archivos y contraseñas de la casa", "Encendido de 7:00 a 23:00"] }
+          fic: ["Portátil de uso diario", "Desde fuera de casa entrará a la red por la VPN"] },
+        { id: "sai", x: 270, y: 240, icono: "battery", nombre: "SAI", tag: "v2.0", sub: "Aguanta los cortes de luz", estado: "plan",
+          fic: ["Protegerá el router, el equipo 24/7 y pve-lab", "Con NUT, el equipo 24/7 ordenará apagarse a los demás antes de que se agote la batería"] },
+        { id: "router", x: 600, y: 240, icono: "router", nombre: "Router del operador", tag: "puerta de enlace · wifi", sub: "Salida a Internet", estado: "ok",
+          fic: ["Salida a Internet de toda la casa", "Puerta de enlace de 192.168.1.0/24", "Da el wifi principal de la casa"] },
+        { id: "firewall", x: 930, y: 240, icono: "shield", nombre: "Firewall", tag: "v2.0 · equipo por decidir", sub: "Después del router", estado: "plan", entra: "firewall",
+          fic: ["Todo el tráfico de casa pasará por él", "Separará la zona familiar de la de administración", "Registrará lo que entra y sale para poder analizarlo"] },
+        { id: "switch", x: 600, y: 390, icono: "switch", nombre: "TP-Link", tag: "switch y 2.º punto de acceso", sub: "Cable y wifi", estado: "ok",
+          fic: ["Reparte el cable a los equipos", "Hace de segundo punto de acceso wifi"] },
+        { id: "familia", x: 973, y: 390, icono: "wifi", nombre: "Dispositivos de casa", tag: "wifi · IP por DHCP", sub: "Móviles, teles, impresora", estado: "ok",
+          fic: ["Se conectan por wifi al router o al TP-Link", "Reciben la IP por DHCP", "Teles e impresora tendrán la IP reservada por MAC"] },
+        { id: "lan", tipo: "bus", x1: 100, x2: 1100, y: 480, nombre: "Cable desde el TP-Link", estado: "ok",
+          fic: ["Los equipos fijos van por cable, no por wifi"] },
+        { id: "lenovo", x: 196, y: 580, icono: "laptop", nombre: "Lenovo", tag: "equipo de trabajo", sub: "8 GB DDR4 · 256 GB", estado: "ok",
+          fic: ["Portátil con el que hago las tareas de ASIR", "Desde aquí administro el resto de equipos"] },
+        { id: "srv24", x: 462, y: 580, icono: "server", nombre: "Equipo 24/7", tag: "srv24 · mini PC", sub: "Siempre encendido", estado: "plan", entra: "equipo-24-7",
+          fic: ["Mini PC de segunda mano: i3-6100T, 8 GB y SSD de 256 GB", "Consume poco y está siempre encendido", "Es la puerta de entrada a casa desde fuera"] },
+        { id: "pve-lab", x: 728, y: 580, icono: "server", nombre: "EliteDesk SFF", tag: "pve-lab · 192.168.1.27", sub: "Proxmox VE 9.2", estado: "ok", entra: "pve-lab",
+          fic: ["HP EliteDesk SFF de segunda mano", "Proxmox VE 9.2 sobre un SSD de 1 TB", "Laboratorio: se enciende con Wake on LAN cuando lo uso"] },
+        { id: "nas", x: 994, y: 580, icono: "tower", nombre: "NAS familiar", tag: "nas · espejo de 2 discos", sub: "Encendido por horario", estado: "plan", entra: "nas",
+          fic: ["Torre grande separada del laboratorio", "Fotos, contraseñas y copias de la casa", "La enciende el equipo 24/7 a sus horas"] }
       ],
       enlaces: [
         { de: "internet", a: "router", estado: "ok" },
         { de: "macbook", a: "internet", estado: "plan", etiqueta: "túnel WireGuard", flujo: true },
+        { de: "sai", a: "router", estado: "plan", etiqueta: "corriente" },
+        { de: "router", a: "firewall", estado: "plan", etiqueta: "v2.0" },
         { de: "router", a: "switch", estado: "ok" },
-        { de: "router", a: "firewall", estado: "plan" },
-        { de: "switch", a: "lenovo", estado: "ok" },
-        { de: "switch", a: "pve-lab", estado: "ok" },
-        { de: "switch", a: "srv-familia", estado: "plan" }
+        { de: "switch", a: "familia", estado: "ok", etiqueta: "wifi" },
+        { de: "switch", a: "lan", estado: "ok" },
+        { de: "lenovo", a: "lan", estado: "ok" },
+        { de: "srv24", a: "lan", estado: "plan" },
+        { de: "pve-lab", a: "lan", estado: "ok" },
+        { de: "nas", a: "lan", estado: "plan" }
+      ],
+      notas: [
+        { x: 72, y: 340, estado: "plan", titulo: "Zonas", lineas: ["En la v1.0 son rangos de IP de", "la misma red. En la v2.0 serán", "redes separadas por el firewall."] }
+      ]
+    },
+
+    /* ------------------------------------------------ ACCESO REMOTO */
+    {
+      id: "acceso-remoto", padre: "casa", nombre: "Acceso remoto", estado: "plan",
+      titulo: "Entrar en casa desde fuera",
+      sub: "El MacBook y el móvil entran por WireGuard al equipo 24/7, que nunca se apaga. Desde ahí despierto a pve-lab con Wake on LAN. La consola de Proxmox no se abre a Internet: solo se llega a ella por la VPN.",
+      zonas: [
+        { x: 40, y: 40, w: 330, h: 618, etiqueta: "Fuera de casa", estilo: "fuera" },
+        { x: 600, y: 40, w: 560, h: 618, etiqueta: "Casa · 192.168.1.0/24", estilo: "casa" }
+      ],
+      nodos: [
+        { id: "macbook", x: 205, y: 170, icono: "laptop", nombre: "MacBook Air", tag: "cliente WireGuard", sub: "Su propia clave", estado: "ok",
+          fic: ["El portátil que me llevo fuera", "Tiene su propia clave de WireGuard"] },
+        { id: "movil", x: 205, y: 330, icono: "phone", nombre: "Móvil", tag: "cliente WireGuard", sub: "Otra clave distinta", estado: "plan",
+          fic: ["App de WireGuard con su propia clave", "Si pierdo el móvil, borro solo su clave"] },
+        { id: "internet", tipo: "nube", x: 485, y: 250, nombre: "Internet" },
+        { id: "ref-router", ref: true, x: 760, y: 130, icono: "router", nombre: "Router del operador", tag: "reenvía un puerto UDP", entra: "casa" },
+        { id: "srv24", x: 760, y: 300, icono: "server", nombre: "Equipo 24/7", tag: "srv24 · WireGuard", sub: "Siempre encendido", estado: "plan", entra: "equipo-24-7",
+          fic: ["Único punto de entrada desde Internet", "Desde aquí se envía el Wake on LAN"] },
+        { id: "lxc-wg-respaldo", x: 1030, y: 340, w: 220, icono: "lxc", nombre: "VPN de respaldo", tag: "lxc en pve-lab", sub: "Si cae el 24/7", estado: "plan",
+          fic: ["Segunda entrada, con otro puerto y otras claves", "Solo sirve si alguien de casa enciende pve-lab"] },
+        { id: "ref-pve", ref: true, x: 760, y: 470, icono: "server", nombre: "pve-lab", tag: "consola de Proxmox solo por VPN", entra: "pve-lab" }
+      ],
+      enlaces: [
+        { de: "macbook", a: "internet", estado: "plan", etiqueta: "túnel", flujo: true },
+        { de: "movil", a: "internet", estado: "plan", flujo: true },
+        { de: "internet", a: "ref-router", estado: "ok" },
+        { de: "ref-router", a: "srv24", estado: "plan", etiqueta: "puerto UDP", flujo: true },
+        { de: "ref-router", a: "lxc-wg-respaldo", estado: "plan", etiqueta: "2.º puerto" },
+        { de: "srv24", a: "ref-pve", estado: "plan", etiqueta: "Wake on LAN" }
+      ],
+      notas: [
+        { x: 72, y: 440, lineas: ["La IP pública, el dominio y", "los puertos no salen en", "este mapa."] },
+        { x: 72, y: 548, estado: "plan", titulo: "Split tunnel", lineas: ["Por el túnel solo va el", "tráfico hacia casa."] },
+        { x: 924, y: 410, estado: "plan", titulo: "Resuelto", lineas: ["pve-lab ya no tiene que", "estar encendido: el equipo", "24/7 lo despierta cuando", "lo necesito."] }
+      ]
+    },
+
+    /* ------------------------------------------------- EQUIPO 24/7 */
+    {
+      id: "equipo-24-7", padre: "casa", nombre: "Equipo 24/7", estado: "plan",
+      titulo: "Dentro del equipo 24/7",
+      sub: "Un mini PC de bajo consumo que nunca se apaga. Es la puerta de entrada a casa, así que solo lleva servicios pequeños y estables. Lo pesado va al NAS y las pruebas a pve-lab.",
+      zonas: [
+        { x: 40, y: 92, w: 1120, h: 566, etiqueta: "srv24 · Debian sin entorno gráfico · i3-6100T · 8 GB · SSD 256 GB", estilo: "host", estado: "plan" },
+        { x: 70, y: 146, w: 1060, h: 150, etiqueta: "v1.0 · acceso remoto", estilo: "vm", estado: "plan" },
+        { x: 70, y: 326, w: 1060, h: 150, etiqueta: "v2.0 · servicios de la red", estilo: "vm", estado: "plan" }
+      ],
+      nodos: [
+        { id: "ref-switch", ref: true, x: 600, y: 42, h: 60, w: 220, icono: "switch", nombre: "Red de casa", tag: "un solo puerto de red", entra: "casa" },
+        { id: "wg", x: 200, y: 230, icono: "key", nombre: "WireGuard", tag: "VPN", sub: "Única puerta desde fuera", estado: "plan", entra: "acceso-remoto",
+          fic: ["Lo único abierto a Internet: un puerto UDP", "Una clave por dispositivo", "Red de la VPN: 10.8.0.0/24"] },
+        { id: "ddns", x: 466, y: 230, icono: "globe", nombre: "DNS dinámico", tag: "dominio → IP de casa", sub: "Se actualiza solo", estado: "plan",
+          fic: ["Si cambia la IP pública, el dominio la sigue", "Si el router lo trae, lo hará el router"] },
+        { id: "wol-24", x: 732, y: 230, icono: "power", nombre: "Wake on LAN", tag: "paquete mágico", sub: "Despierta a pve-lab", estado: "plan",
+          fic: ["El paquete mágico no cruza la VPN: lo envía este equipo", "Entro por la VPN y le pido que encienda pve-lab"] },
+        { id: "copia-config", x: 998, y: 230, icono: "lock", nombre: "Copia cifrada", tag: "configuración y claves", sub: "Restaurar en media hora", estado: "plan",
+          fic: ["Claves y configuración, cifradas y fuera del equipo", "Si se rompe, otro equipo lo sustituye rápido"] },
+        { id: "dns-propio", x: 200, y: 410, icono: "shield", nombre: "DNS propio", tag: "AdGuard o Pi-hole", sub: "Con DNS de respaldo", estado: "plan",
+          fic: ["Bloquea publicidad y dominios maliciosos en toda la casa", "Si se cae, la casa sigue con el DNS del router"] },
+        { id: "monitor", x: 466, y: 410, icono: "chart", nombre: "Monitorización", tag: "avisos al móvil", sub: "Si algo se cae, me entero", estado: "plan",
+          fic: ["Comprueba que cada equipo y servicio responde", "Me avisa al móvil cuando algo falla"] },
+        { id: "nut", x: 732, y: 410, icono: "battery", nombre: "Servidor del SAI", tag: "NUT", sub: "Ordena apagar a los demás", estado: "plan",
+          fic: ["Lee la batería del SAI", "Si se agota, apaga los equipos con orden"] },
+        { id: "horario-nas", x: 998, y: 410, icono: "clock", nombre: "Horario del NAS", tag: "cron + Wake on LAN", sub: "Lo enciende y lo apaga", estado: "plan", entra: "nas",
+          fic: ["Enciende el NAS a sus horas y lo apaga después", "Así no gasta luz cuando nadie lo usa"] }
+      ],
+      notas: [
+        { x: 72, y: 530, estado: "plan", titulo: "Aquí no va", lineas: ["Fotos y copias grandes → NAS", "Pruebas, VMs y Kali → pve-lab", "Firewall → necesita dos puertos de red"] },
+        { x: 640, y: 530, estado: "plan", titulo: "Regla", lineas: ["Es la puerta de entrada a casa:", "solo servicios pequeños y estables.", "Se amplía según lo que mida la", "monitorización, no antes."] }
       ]
     },
 
@@ -258,7 +349,7 @@ const LAB = {
     {
       id: "pve-lab", padre: "casa", nombre: "pve-lab", estado: "ok",
       titulo: "Dentro de pve-lab",
-      sub: "El EliteDesk corre Proxmox VE 9.2. Hoy tiene una VM Ubuntu conectada a la red de casa; lo demás es lo que voy a ir montando.",
+      sub: "El EliteDesk corre Proxmox VE 9.2. Es el laboratorio: hoy tiene una VM Ubuntu conectada a la red de casa; lo demás es lo que voy a ir montando.",
       zonas: [
         { x: 40, y: 92, w: 1120, h: 566, etiqueta: "pve-lab · Proxmox VE 9.2 · i5-4590 · 16 GB DDR3 · SSD 1 TB", estilo: "host" }
       ],
@@ -266,14 +357,12 @@ const LAB = {
         { id: "ref-switch", ref: true, x: 600, y: 42, h: 60, w: 220, icono: "switch", nombre: "Red de casa", tag: "switch TP-Link", entra: "casa" },
         { id: "vmbr0", tipo: "bus", x1: 110, x2: 1090, y: 196, nombre: "vmbr0 · puente a la red de casa", estado: "ok",
           fic: ["Puente de Proxmox que conecta las VMs a la red de casa"] },
-        { id: "vm-ubuntu", x: 200, y: 306, icono: "vm", nombre: "VM Ubuntu", tag: "en vmbr0", sub: "La única VM de hoy", estado: "ok", entra: "vm-ubuntu",
+        { id: "vm-ubuntu", x: 250, y: 306, icono: "vm", nombre: "VM Ubuntu", tag: "en vmbr0", sub: "La única VM de hoy", estado: "ok", entra: "vm-ubuntu",
           fic: ["Ubuntu en una máquina virtual de Proxmox", "Base para la web, el SSH y las copias"] },
-        { id: "lxc-copias", x: 466, y: 306, icono: "lxc", nombre: "Servidor de copias", tag: "lxc · copias", sub: "Recibe copias por SSH", estado: "plan", entra: "copias",
+        { id: "lxc-copias", x: 600, y: 306, icono: "lxc", nombre: "Servidor de copias", tag: "lxc · copias", sub: "Recibe copias por SSH", estado: "plan", entra: "copias",
           fic: ["Contenedor LXC que guarda las copias", "Usuario dedicado sin shell y clave restringida"] },
-        { id: "lxc-wg", x: 732, y: 306, icono: "key", nombre: "VPN WireGuard", tag: "lxc · wg", sub: "Entrada desde fuera", estado: "plan", entra: "acceso-remoto",
-          fic: ["Único punto de entrada desde Internet", "La consola de Proxmox solo se ve por la VPN"] },
-        { id: "lxc-monitor", x: 998, y: 306, icono: "chart", nombre: "Monitorización", tag: "lxc · monitor", sub: "Panel TUI propio", estado: "plan",
-          fic: ["Mi panel de monitorización, reescrito por mí", "CPU, RAM, disco y estado de los servicios"] },
+        { id: "lxc-wg-respaldo", x: 950, y: 306, icono: "lxc", nombre: "VPN de respaldo", tag: "lxc · wg", sub: "Si cae el equipo 24/7", estado: "plan", entra: "acceso-remoto",
+          fic: ["Segunda entrada, con otro puerto y otras claves", "Arranca sola al encender pve-lab"] },
         { id: "vmbr1", tipo: "bus", x1: 380, x2: 820, y: 456, nombre: "vmbr1 · red aislada", estado: "plan",
           fic: ["Puente sin puerto físico: no tiene salida a casa"] },
         { id: "lab-aislado", x: 600, y: 566, icono: "target", nombre: "Lab de pentesting", tag: "kali + objetivos", sub: "Sin salida a casa", estado: "plan", entra: "lab-aislado", cuenta: false,
@@ -285,14 +374,13 @@ const LAB = {
       ],
       extras: [
         { id: "wol", nombre: "Wake on LAN", tag: "paquete mágico", estado: "ok",
-          fic: ["Enciendo pve-lab desde el móvil", "De momento solo dentro de casa"] }
+          fic: ["Enciendo pve-lab desde el móvil dentro de casa", "Desde fuera lo despertará el equipo 24/7"] }
       ],
       enlaces: [
         { de: "ref-switch", a: "vmbr0", estado: "ok", etiqueta: "puerto físico" },
         { de: "vm-ubuntu", a: "vmbr0", estado: "ok" },
         { de: "lxc-copias", a: "vmbr0", estado: "plan" },
-        { de: "lxc-wg", a: "vmbr0", estado: "plan" },
-        { de: "lxc-monitor", a: "vmbr0", estado: "plan" },
+        { de: "lxc-wg-respaldo", a: "vmbr0", estado: "plan" },
         { de: "lab-aislado", a: "vmbr1", estado: "plan" }
       ],
       notas: [
@@ -410,102 +498,84 @@ const LAB = {
       ]
     },
 
-    /* ------------------------------------------------ ACCESO REMOTO */
+    /* ----------------------------------------------------------- NAS */
     {
-      id: "acceso-remoto", padre: "casa", nombre: "Acceso remoto", estado: "plan",
-      titulo: "Entrar en casa desde fuera",
-      sub: "El MacBook se conectará por WireGuard a un contenedor de pve-lab. La consola de Proxmox nunca se abre a Internet: solo se llega a ella por la VPN.",
+      id: "nas", padre: "casa", nombre: "NAS familiar", estado: "plan",
+      titulo: "NAS familiar",
+      sub: "Una torre aparte del laboratorio, estable, para lo que no puede perderse: las fotos de la familia, las contraseñas y las copias de los ordenadores. Solo se enciende cuando hace falta.",
       zonas: [
-        { x: 40, y: 40, w: 330, h: 618, etiqueta: "Fuera de casa", estilo: "fuera" },
-        { x: 600, y: 40, w: 560, h: 618, etiqueta: "Casa · 192.168.1.0/24", estilo: "casa" }
+        { x: 40, y: 92, w: 1120, h: 566, etiqueta: "nas · se enciende por horario", estilo: "host", estado: "plan" }
       ],
       nodos: [
-        { id: "macbook", x: 205, y: 170, icono: "laptop", nombre: "MacBook Air", tag: "cliente WireGuard", sub: "Desde el instituto", estado: "ok",
-          fic: ["El portátil que me llevo fuera", "Tendrá su propia clave de WireGuard"] },
-        { id: "internet", tipo: "nube", x: 485, y: 170, nombre: "Internet" },
-        { id: "ref-router", ref: true, x: 760, y: 170, icono: "router", nombre: "Router del operador", tag: "reenvía un puerto UDP", entra: "casa" },
-        { id: "lxc-wg", x: 760, y: 380, icono: "key", nombre: "VPN WireGuard", tag: "lxc · wg en pve-lab", sub: "Único punto de entrada", estado: "plan",
-          fic: ["Contenedor LXC con WireGuard", "Solo se abre un puerto UDP en el router"] },
-        { id: "ref-pve", ref: true, x: 760, y: 572, icono: "server", nombre: "pve-lab", tag: "consola :8006", entra: "pve-lab" }
+        { id: "ref-switch3", ref: true, x: 600, y: 42, h: 60, w: 220, icono: "switch", nombre: "Red de casa", tag: "la enciende el equipo 24/7", entra: "casa" },
+        { id: "nas", x: 600, y: 196, icono: "tower", nombre: "Torre del NAS", tag: "nas", sub: "Sitio para 4 discos", estado: "plan",
+          fic: ["Torre grande separada del laboratorio", "Empieza con 2 discos y tiene sitio para 4", "La enciende el equipo 24/7 por horario con Wake on LAN"] },
+        { id: "ssd-sistema", x: 230, y: 380, icono: "disk", nombre: "SSD de sistema", tag: "solo el SO", sub: "Separado de los datos", estado: "plan",
+          fic: ["El sistema va en su propio disco"] },
+        { id: "espejo", x: 600, y: 380, icono: "raid", nombre: "Espejo de 2 discos", tag: "RAID 1", sub: "Aquí viven los datos", estado: "plan",
+          fic: ["Si muere un disco, el otro sigue funcionando", "Se puede ampliar hasta 4 discos"] },
+        { id: "offsite-nas", x: 970, y: 380, icono: "lock", nombre: "Copia fuera de casa", tag: "cifrada", sub: "En otra casa", estado: "plan",
+          fic: ["Un disco con una copia cifrada, guardado en otra casa", "Protege de un robo, un incendio o un ransomware"] },
+        { id: "immich", x: 330, y: 570, icono: "photos", nombre: "Immich", tag: "fotos de la familia", sub: "Galería desde el móvil", estado: "plan",
+          fic: ["Las fotos de los móviles se suben solas", "Sustituye a la nube de pago"] },
+        { id: "vaultwarden", x: 600, y: 570, icono: "key", nombre: "Vaultwarden", tag: "gestor de contraseñas", sub: "Para toda la casa", estado: "plan",
+          fic: ["Contraseñas de toda la familia en casa", "Compatible con las apps de Bitwarden"] },
+        { id: "timemachine", x: 870, y: 570, icono: "restore", nombre: "Time Machine", tag: "copias del MacBook", sub: "Destino en la red", estado: "plan",
+          fic: ["El MacBook guarda sus copias en el NAS"] }
       ],
       enlaces: [
-        { de: "macbook", a: "internet", estado: "plan", etiqueta: "túnel", flujo: true },
-        { de: "internet", a: "ref-router", estado: "ok" },
-        { de: "ref-router", a: "lxc-wg", estado: "plan", etiqueta: "UDP 51820", flujo: true },
-        { de: "lxc-wg", a: "ref-pve", estado: "plan", etiqueta: "acceso a la LAN" }
+        { de: "ref-switch3", a: "nas", estado: "plan" },
+        { de: "nas", a: "ssd-sistema", estado: "plan" },
+        { de: "nas", a: "espejo", estado: "plan" },
+        { de: "nas", a: "offsite-nas", estado: "plan", etiqueta: "cifrada", flujo: true },
+        { de: "espejo", a: "immich", estado: "plan" },
+        { de: "espejo", a: "vaultwarden", estado: "plan" },
+        { de: "espejo", a: "timemachine", estado: "plan" }
       ],
       notas: [
-        { x: 906, y: 300, estado: "plan", titulo: "Por resolver", lineas: ["Si pve-lab está apagado", "no hay VPN, y sin VPN no", "puedo despertarlo desde", "fuera con Wake on LAN."] },
-        { x: 72, y: 300, estado: "plan", lineas: ["La IP pública de casa", "no sale en este mapa."] }
+        { x: 72, y: 160, estado: "plan", lineas: ["Fuera del laboratorio:", "aquí no se prueba nada."] },
+        { x: 880, y: 140, estado: "plan", titulo: "RAID 1 no es una copia", lineas: ["Si borro un archivo, desaparece", "de los dos discos a la vez."] }
       ]
     },
 
     /* ----------------------------------------------------- FIREWALL */
     {
       id: "firewall", padre: "casa", nombre: "Firewall", estado: "plan",
-      titulo: "Firewall de pruebas en la torre antigua",
-      sub: "Quiero aprender reglas de firewall con hardware real. Como solo se enciende para practicar, va en un segmento aparte y no en medio de la red de casa.",
+      titulo: "Firewall después del router (v2.0)",
+      sub: "Todo el tráfico de casa pasará por un firewall mío: separará la zona familiar de la de administración y registrará lo que entra y sale. El equipo está por decidir; la torre antigua solo sirve para practicar reglas.",
       zonas: [
-        { x: 40, y: 40, w: 1120, h: 240, etiqueta: "Red de casa · sigue igual", estilo: "casa" },
-        { x: 40, y: 320, w: 1120, h: 338, etiqueta: "Segmento de pruebas", estilo: "aislada", estado: "plan" }
+        { x: 40, y: 22, w: 1120, h: 124, etiqueta: "Fuera de casa", estilo: "fuera" },
+        { x: 40, y: 172, w: 1120, h: 486, etiqueta: "Casa", estilo: "casa" },
+        { x: 70, y: 490, w: 500, h: 156, etiqueta: "Zona familiar", estilo: "casa", estado: "plan" },
+        { x: 630, y: 490, w: 500, h: 156, etiqueta: "Zona de administración", estilo: "host", estado: "plan" }
       ],
       nodos: [
-        { id: "ref-router2", ref: true, x: 300, y: 160, icono: "router", nombre: "Router del operador", tag: "192.168.1.0/24", entra: "casa" },
-        { id: "ref-switch2", ref: true, x: 800, y: 160, icono: "switch", nombre: "Switch TP-Link", tag: "resto de la casa", entra: "casa" },
-        { id: "firewall", x: 300, y: 450, icono: "tower", nombre: "Torre antigua", tag: "fw-pruebas", sub: "Pentium 4 · 512 MB", estado: "plan",
-          fic: ["Pentium 4 Prescott, 512 MB DDR400, HDD 80 GB", "Primer intento con IPFire (32 bits): no salió", "Se enciende solo para practicar reglas"] },
-        { id: "lan-pruebas", x: 800, y: 450, icono: "laptop", nombre: "Equipo de pruebas", tag: "LAN del firewall", sub: "El Lenovo por cable", estado: "plan",
-          fic: ["Un equipo detrás del firewall para probar reglas", "Puede ser el Lenovo conectado por cable"] }
+        { id: "internet", tipo: "nube", x: 600, y: 80, nombre: "Internet" },
+        { id: "ref-router2", ref: true, x: 600, y: 236, icono: "router", nombre: "Router del operador", tag: "solo da salida a Internet", entra: "casa" },
+        { id: "firewall", x: 600, y: 370, icono: "shield", nombre: "Firewall", tag: "equipo por decidir", sub: "Dos puertos: WAN y LAN", estado: "plan",
+          fic: ["Necesita dos puertos de red: uno hacia el router y otro hacia casa", "El equipo 24/7 tiene un solo puerto: no sirve para esto"] },
+        { id: "zona-familia", x: 320, y: 570, icono: "wifi", nombre: "Familia e invitados", tag: "móviles, teles, wifi", sub: "Solo salida a Internet", estado: "plan",
+          fic: ["No pueden llegar a los servidores", "La red de invitados, aparte"] },
+        { id: "zona-admin", x: 880, y: 570, icono: "server", nombre: "Administración", tag: "24/7, pve-lab, NAS, Lenovo", sub: "Acceso controlado", estado: "plan",
+          fic: ["Solo los equipos de administración llegan aquí", "La familia usa los servicios del NAS por reglas concretas"] }
       ],
       extras: [
-        { id: "nic2", nombre: "Segunda tarjeta de red", tag: "WAN + LAN", estado: "plan",
-          fic: ["Un firewall necesita dos interfaces: WAN y LAN"] }
+        { id: "ids", nombre: "Análisis de tráfico", tag: "IDS", estado: "plan",
+          fic: ["Registrar y analizar el tráfico que pasa por el firewall"] },
+        { id: "vlans", nombre: "Switch gestionable", tag: "VLANs", estado: "plan",
+          fic: ["Para separar las zonas también en el cable y el wifi"] },
+        { id: "torre-pruebas", nombre: "Torre antigua", tag: "solo para practicar", estado: "plan",
+          fic: ["Pentium 4 y 512 MB: para aprender reglas, no para producción", "Primer intento con IPFire de 32 bits: no salió"] }
       ],
       enlaces: [
-        { de: "ref-router2", a: "ref-switch2", estado: "ok" },
+        { de: "internet", a: "ref-router2", estado: "ok" },
         { de: "ref-router2", a: "firewall", estado: "plan", etiqueta: "WAN" },
-        { de: "firewall", a: "lan-pruebas", estado: "plan", etiqueta: "LAN de pruebas" }
+        { de: "firewall", a: "zona-familia", estado: "plan", etiqueta: "LAN" },
+        { de: "firewall", a: "zona-admin", estado: "plan", etiqueta: "LAN" }
       ],
       notas: [
-        { x: 72, y: 574, estado: "plan", lineas: ["Primer intento con IPFire de 32 bits", "en este hardware: no salió."] },
-        { x: 592, y: 574, estado: "plan", lineas: ["Le falta una segunda tarjeta de red:", "una para la WAN y otra para la LAN."] }
-      ]
-    },
-
-    /* ---------------------------------------------- SERVIDOR FAMILIAR */
-    {
-      id: "servidor-familiar", padre: "casa", nombre: "Servidor familiar", estado: "plan",
-      titulo: "Servidor familiar",
-      sub: "Una torre aparte del laboratorio, estable, para lo que no puede romperse: las fotos y los archivos de la familia y las contraseñas de la casa.",
-      zonas: [
-        { x: 40, y: 92, w: 1120, h: 566, etiqueta: "srv-familia · encendido de 7:00 a 23:00", estilo: "host", estado: "plan" }
-      ],
-      nodos: [
-        { id: "ref-switch3", ref: true, x: 600, y: 42, h: 60, w: 220, icono: "switch", nombre: "Red de casa", tag: "switch TP-Link", entra: "casa" },
-        { id: "srv-familia", x: 600, y: 196, icono: "tower", nombre: "Torre grande", tag: "srv-familia", sub: "Bahías de 3,5\" de sobra", estado: "plan",
-          fic: ["Separado del laboratorio para que sea estable", "Placa con muchos puertos SATA"] },
-        { id: "ssd-sistema", x: 230, y: 380, icono: "disk", nombre: "SSD de sistema", tag: "solo el SO", sub: "Separado de los datos", estado: "plan",
-          fic: ["El sistema va en su propio disco"] },
-        { id: "raid1", x: 600, y: 380, icono: "raid", nombre: "RAID 1", tag: "2 HDD en espejo", sub: "Aquí viven los datos", estado: "plan",
-          fic: ["Si muere un disco, el otro sigue funcionando"] },
-        { id: "hdd-usb", x: 970, y: 380, icono: "usb", nombre: "HDD USB 2 TB", tag: "copia mensual", sub: "Se desconecta después", estado: "plan",
-          fic: ["Copia mensual de los datos de la familia"] },
-        { id: "nube", x: 415, y: 570, icono: "photos", nombre: "Nube familiar", tag: "fotos y archivos", sub: "Software por decidir", estado: "plan",
-          fic: ["Fotos y documentos importantes de la casa"] },
-        { id: "gestor", x: 785, y: 570, icono: "key", nombre: "Gestor de contraseñas", tag: "para toda la casa", sub: "Software por decidir", estado: "plan",
-          fic: ["Un gestor compartido para toda la familia"] }
-      ],
-      enlaces: [
-        { de: "ref-switch3", a: "srv-familia", estado: "plan" },
-        { de: "srv-familia", a: "ssd-sistema", estado: "plan" },
-        { de: "srv-familia", a: "raid1", estado: "plan" },
-        { de: "srv-familia", a: "hdd-usb", estado: "plan", etiqueta: "mensual" },
-        { de: "raid1", a: "nube", estado: "plan" },
-        { de: "raid1", a: "gestor", estado: "plan" }
-      ],
-      notas: [
-        { x: 930, y: 528, estado: "plan", titulo: "RAID 1 no es una copia", lineas: ["Si borro un archivo,", "desaparece de los dos", "discos a la vez."] },
-        { x: 64, y: 528, estado: "plan", lineas: ["Fuera del laboratorio:", "aquí no se prueba nada."] }
+        { x: 72, y: 236, lineas: ["Hoy no hay firewall: todo", "cuelga del router y es una", "sola red."] },
+        { x: 770, y: 222, estado: "plan", titulo: "Por qué después del router", lineas: ["El router es del operador y no", "lo controlo. El firewall sí", "será mío."] }
       ]
     }
   ]
@@ -539,7 +609,11 @@ const LAB = {
     restore: '<path d="M7.5 12.5A9.5 9.5 0 1 1 7 20"/><path d="M7 5.5v7h7"/>',
     chart: '<path d="M4 27h24M8 23v-7M13.5 23V10M19 23v-9M24.5 23V6"/>',
     photos: '<rect x="4" y="7" width="24" height="18" rx="2"/><circle cx="11" cy="13" r="2"/><path d="m4 22 7-6 5 4.5 3.5-3 8.5 6.5"/>',
-    home: '<path d="M4.5 15 16 5.5 27.5 15M8 12.5V27h16V12.5"/><path d="M13.5 27v-7h5v7"/>'
+    home: '<path d="M4.5 15 16 5.5 27.5 15M8 12.5V27h16V12.5"/><path d="M13.5 27v-7h5v7"/>',
+    battery: '<rect x="4" y="10" width="21" height="12" rx="2"/><path d="M28 14.5v3"/><path d="m15.5 12.5-3 3.5h5l-3 3.5"/>',
+    wifi: '<path d="M4.5 13a16.5 16.5 0 0 1 23 0M8.5 17.5a10.5 10.5 0 0 1 15 0M12.5 22a4.8 4.8 0 0 1 7 0"/><path d="M16 26h.01"/>',
+    power: '<path d="M16 4.5v10"/><path d="M9.5 8.5a10 10 0 1 0 13 0"/>',
+    phone: '<rect x="10" y="4" width="12" height="24" rx="2.5"/><path d="M14.5 24h3"/>'
   };
 
   const $ = id => document.getElementById(id);
@@ -640,7 +714,7 @@ const LAB = {
     (esc.zonas || []).forEach(z => {
       const zg = el("g", { class: cls("zone", z.estilo, esPlan(z) && "plan") }, g);
       el("rect", { x: z.x, y: z.y, width: z.w, height: z.h, rx: 14 }, zg);
-      el("text", { x: z.x + 16, y: z.y + 24 }, zg, z.etiqueta.toUpperCase());
+      el("text", { x: z.x + 16, y: z.abajo ? z.y + z.h - 14 : z.y + 24 }, zg, z.etiqueta.toUpperCase());
     });
     (esc.muros || []).forEach(m => {
       const mg = el("g", { class: cls("muro", esPlan(m) && "plan") }, g);
